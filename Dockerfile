@@ -1,4 +1,4 @@
-FROM php:7.1-alpine AS base
+FROM php:8.2-alpine AS base
 
 ENV APPUSR=twigger
 ENV APPGRP=twigger
@@ -15,19 +15,16 @@ RUN (cd /tmp; \
     && php composer-setup.php --install-dir=/home/$APPUSR/bin \
     && mv /home/$APPUSR/bin/composer.phar /home/$APPUSR/bin/composer)
 
-FROM base as build
+FROM base AS build
 RUN mkdir -p /home/$APPUSR/cli && chown -R $APPUSR:$APPGRP /home/$APPUSR/cli
 WORKDIR /home/$APPUSR/cli
 COPY --chown=twigger:twigger composer.json .
-COPY --chown=twigger:twigger composer.lock .
 RUN composer install --optimize-autoloader
 COPY --chown=twigger:twigger . .
-COPY ./twig /addons
 RUN chmod +x /home/$APPUSR/cli/twigger.php
 RUN ln -s /home/$APPUSR/cli/twigger.php /home/$APPUSR/bin/twigger
 RUN ln -s /home/$APPUSR/cli/vendor/bin/* /home/$APPUSR/bin/
 
-FROM build as app
+FROM build AS app
 WORKDIR /home/$APPUSR/app
-#CMD twigger lint:twig
-ENTRYPOINT ["twigger", "lint:twig"]
+CMD ["twigger", "lint:twig"]
