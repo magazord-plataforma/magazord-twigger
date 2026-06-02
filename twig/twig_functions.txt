@@ -58,3 +58,4 @@ zord_midia_size
 zord_schema_json
 zord_extract_query_param
 zord_link_recompra
+zord_load_frontend_services
